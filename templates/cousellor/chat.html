@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counsellor Chat • SafeHer</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #94a3b8;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .chat-header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .chat-container {
+            max-width: 1000px;
+            margin: 20px auto;
+            height: calc(100vh - 140px);
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: #f8f9ff;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 14px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+        }
+
+        .message.user {
+    background: white;
+    border: 1px solid var(--border);
+    color: black;
+    margin-right: auto;   /* LEFT SIDE */
+    border-bottom-left-radius: 5px;
+}
+
+        .message.counsellor {
+    background: var(--primary);
+    color: white;
+    margin-left: auto;    /* RIGHT SIDE */
+    border-bottom-right-radius: 5px;
+}
+
+        .message-time {
+            font-size: 11px;
+            opacity: .7;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+        textarea {
+            flex: 1;
+            padding: 14px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            resize: none;
+            background: #f8f9ff;
+        }
+
+        .send-btn {
+            background: var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="chat-header">
+    <div class="back-btn" onclick="history.back()"><i class="fa fa-arrow-left"></i></div>
+    <h3 style="color:#1f2937;">Counsellor Chat</h3>
+</div>
+
+<!-- CONTAINER -->
+<div class="chat-container">
+    <div class="messages" id="messages"></div>
+
+    <!-- Input Area -->
+    <div class="chat-input" id="inputArea">
+        <textarea id="chatMessage" placeholder="Type a message..."></textarea>
+        <button class="send-btn" onclick="sendMessage()"><i class="fa fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<script>
+    // Django will inject the correct ID here
+    const supportRequestId = {{ support_request_id }};
+    const API_URL = `/chat/${supportRequestId}/`;
+
+    const messagesDiv = document.getElementById("messages");
+    const inputArea = document.getElementById("inputArea");
+
+    // 🔄 Load messages
+    function loadMessages() {
+        fetch(API_URL)
+            .then(response => response.json())
+            .then(data => {
+                messagesDiv.innerHTML = "";
+                let last_sender = null;
+
+                data.forEach(msg => {
+                    const bubble = document.createElement("div");
+                    bubble.classList.add("message", msg.sender);
+
+                    bubble.innerHTML = `
+                        <div>${msg.message}</div>
+                        <div class="message-time">${msg.timestamp}</div>
+                    `;
+
+                    messagesDiv.appendChild(bubble);
+                    last_sender = msg.sender;
+                });
+
+               
+
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+    }
+
+    // 📩 Send message
+    function sendMessage() {
+        const textBox = document.getElementById("chatMessage");
+        const message = textBox.value.trim();
+
+        if (!message) return;
+
+        fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                sender: "counsellor",
+                message: message
+            })
+        })
+        .then(response => response.json())
+        .then(() => {
+            textBox.value = "";
+            loadMessages();
+        });
+    }
+
+    // Press Enter to send
+    document.getElementById("chatMessage").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    });
+
+    // Auto refresh every 3 sec
+    setInterval(loadMessages, 3000);
+
+    // Initial load
+    loadMessages();
+</script>
+
+
+</body>
+</html>

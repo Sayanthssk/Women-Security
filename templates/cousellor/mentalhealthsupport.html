@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Requests • SafeHer Counsellor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #94a3b8;
+            --border: #e2e8f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 { font-size: 22px; color: var(--primary); font-weight: 700; }
+        .back-btn { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .back-btn i { margin-right: 8px; }
+
+        .container {
+            padding: 32px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .page-title { text-align: center; color: white; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: rgba(255,255,255,0.9); margin-bottom: 32px; }
+
+        .requests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 26px;
+            justify-content: center;
+        }
+
+        .request-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+        }
+        .request-card:hover { transform: translateY(-10px); box-shadow: 0 25px 50px rgba(139,92,246,0.25); }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .card-header h3 { font-size: 20px; margin-bottom: 4px; }
+        .card-header p { font-size: 14px; opacity: 0.9; }
+        .timestamp { font-size: 12px; opacity: 0.8; margin-top: 6px; }
+
+        .card-body { padding: 20px; }
+        .info div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14.5px;
+        }
+        .info i { color: var(--primary); width: 18px; }
+
+        .reason {
+            background: #fdfaff;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            border-left: 4px solid var(--primary);
+            color: #444;
+            margin: 16px 0;
+        }
+
+        .reply-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .reply-box textarea {
+            flex: 1;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: none;
+            height: 68px;
+        }
+        .reply-box textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+        }
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 68px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+        .send-btn:hover { background: #7c3aed; }
+
+        .reply-message {
+            background: #eef2ff;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .card-footer {
+            padding: 0 20px 20px;
+            display: flex;
+            gap: 12px;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-accept { background: var(--success); color: white; }
+        .btn-accept:hover { background: #059669; }
+        .btn-reject { background: var(--danger); color: white; }
+        .btn-reject:hover { background: #dc2626; }
+
+        .status.rejected {
+            color: red;
+            font-weight: 600;
+            padding-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="/counsellorhome " class="back-btn">Back</a>
+        <h1>SafeHer Counsellor</h1>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">Incoming Patient Requests</h1>
+        <p class="subtitle">Reply quickly and choose to accept or reject</p>
+
+        <div class="requests-grid">
+
+            {% for i in c %}
+            <div class="request-card">
+
+                <div class="card-header">
+                    <h3>{{ i.login_id.Name }}</h3>
+                    <p>{{ i.login_id.Age }} • {{ i.login_id.College_id.College_name|default:"Unknown" }}</p>
+                    <div class="timestamp">{{ i.date|timesince }} ago</div>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="info">
+                        <div><i class="fas fa-phone"></i> +91 {{ i.login_id.Phone_number }}</div>
+                        
+                    </div>
+
+                    <div class="reason">"{{ i.reason }}"</div>
+
+                    {% if i.status == "accepted" %}
+
+                        {% if i.reply %}
+                            <!-- COUNSELLOR REPLY DISPLAY -->
+                            <div class="reply-message">
+                                <strong>Your Reply:</strong><br>
+                                {{ i.reply }}
+                            </div>
+
+                        {% else %}
+                            <!-- SHOW REPLY BOX ONLY IF NO REPLY YET -->
+                            <form method="post" action="/replymental/{{i.id}}">
+                                {% csrf_token %}
+                                <div class="reply-box">
+                                    <textarea name="reply" placeholder="Type your message..."></textarea>
+                                    <button type="submit" class="send-btn">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        {% endif %}
+
+                    {% endif %}
+                </div>
+
+                <div class="card-footer">
+
+                    {% if i.status == "accepted" %}
+                        <button class="btn btn-primary" onclick="window.location.href='/chatpage/{{i.id}}'">
+                            Continue Chat
+                        </button>
+
+                    {% elif i.status == "rejected" %}
+                        <div class="status rejected">Status: Rejected</div>
+
+                    {% else %}
+                        <form method="post" action="/AcceptMental/{{ i.id }}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-accept">Accept</button>
+                        </form>
+
+                        <form method="post" action="/RejectMental/{{ i.id }}">
+                            {% csrf_token %}
+                            <button class="btn btn-reject">Reject</button>
+                        </form>
+                    {% endif %}
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</body>
+</html>

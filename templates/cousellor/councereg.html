@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SafeHer - Women's Safety Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 900px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .register-container::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+        }
+
+        .logo-section { text-align: center; margin-bottom: 35px; }
+        .logo {
+            width: 90px; height: 90px; background: linear-gradient(135deg, #8e44ad, #3498db);
+            border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 30px rgba(142,68,173,0.4);
+        }
+        .logo i { font-size: 44px; color: white; }
+        .title { font-size: 28px; font-weight: 700; color: #2c3e50; margin: 15px 0 8px; }
+        .subtitle { color: #7f8c8d; font-size: 15px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 25px;
+            margin-top: 20px;
+        }
+
+        /* All normal inputs */
+        .input-group {
+            position: relative;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #8e44ad;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(142,68,173,0.1);
+        }
+        .input-group i:not(.password-toggle) {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8e44ad;
+            font-size: 18px;
+            z-index: 2;
+        }
+
+        /* Password field – eye at extreme right */
+        #password-field {
+            position: relative;
+        }
+        #password-field input {
+            padding-right: 55px !important;
+        }
+        #password-field .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #8e44ad;
+            font-size: 19px;
+            z-index: 2;
+        }
+
+        /* Gender – perfectly aligned with password */
+        .gender-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 5px;
+        }
+        .gender-wrapper .label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .gender-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            color: #444;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .radio-label input[type="radio"] {
+            width: 18px; height: 18px; accent-color: #8e44ad;
+        }
+
+        .register-btn {
+            grid-column: 1 / -1;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .register-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(142,68,173,0.4);
+        }
+
+        .login-link { text-align: center; margin-top: 25px; font-size: 14px; color: #555; }
+        .login-link a { color: #8e44ad; font-weight: 600; text-decoration: none; }
+        .login-link a:hover { color: #3498db; text-decoration: underline; }
+
+        .security-note { text-align: center; margin-top: 30px; font-size: 13px; color: #95a5a6; }
+        .security-note i { color: #27ae60; }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; gap: 18px; }
+            .gender-wrapper { padding-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo-section">
+            <div class="logo"><i class="fas fa-shield-alt"></i></div>
+            <h1 class="title">SafeHer</h1>
+            <p class="subtitle">Join India's Largest Women's Safety Network</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="Name" placeholder="Full Name" required>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-phone"></i>
+                    <input type="text" 
+                        name="Phone_number" 
+                        id="phone" 
+                        placeholder="Mobile Number (Starts with 6–9)" 
+                        maxlength="10" 
+                        required
+                        oninput="validatePhone()">
+                    <small id="phoneError" style="color:red; font-size:12px;"></small>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" 
+                        name="Email" 
+                        id="email" 
+                        placeholder="Email Address" 
+                        required
+                        oninput="validateEmail()">
+                    <small id="emailError" style="color:red; font-size:12px;"></small>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-graduation-cap"></i>
+                    <input type="text" name="Qualification" placeholder="Qualification (e.g. B.Tech)" required>
+                </div>
+
+                <!-- Password + Gender in same row – PERFECT -->
+                <div id="password-field" class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" 
+                        name="password" 
+                        id="password" 
+                        placeholder="Create Password (min 6 characters)" 
+                        minlength="6" 
+                        required
+                        oninput="validatePassword()">
+                    <i class="fas fa-eye-slash password-toggle" id="togglePassword"></i>
+                    <small id="passwordError" style="color:red; font-size:12px;"></small>
+                </div>
+
+
+                <div class="gender-wrapper">
+                    <div class="label">Gender</div>
+                    <div class="gender-group">
+                        <label class="radio-label"><input type="radio" name="Gender" value="female" required> Female</label>
+                        <label class="radio-label"><input type="radio" name="Gender" value="male"> Male</label>
+                        <label class="radio-label"><input type="radio" name="Gender" value="other"> Other</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="register-btn">
+                    Create Secure Account
+                </button>
+            </div>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="/">Login Here</a>
+        </div>
+
+        <div class="security-note">
+            Your data is fully encrypted • Trusted by 500,000+ women across India
+        </div>
+    </div>
+
+    <script>
+        function validatePhone() {
+    const phone = document.getElementById("phone").value;
+    const error = document.getElementById("phoneError");
+    const regex = /^[6-9][0-9]{9}$/;
+
+    if (phone === "") {
+        error.textContent = "";
+        return;
+    }
+
+    if (!regex.test(phone)) {
+        error.textContent = "Phone must start with 6–9 and contain exactly 10 digits.";
+    } else {
+        error.textContent = "";
+    }
+}
+
+/* EMAIL VALIDATION */
+function validateEmail() {
+    const email = document.getElementById("email").value;
+    const error = document.getElementById("emailError");
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (email === "") {
+        error.textContent = "";
+        return;
+    }
+
+    if (!regex.test(email)) {
+        error.textContent = "Please enter a valid email address.";
+    } else {
+        error.textContent = "";
+    }
+}
+function validatePassword() {
+    const pass = document.getElementById("password").value;
+    const error = document.getElementById("passwordError");
+
+    if (pass === "") {
+        error.textContent = "";
+        return;
+    }
+
+    if (pass.length < 6) {
+        error.textContent = "Password must be at least 6 characters.";
+    } else {
+        error.textContent = "";
+    }
+}
+
+
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const field = document.getElementById('password');
+            const type = field.type === 'password' ? 'text' : 'password';
+            field.type = type;
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    </script>
+
+</body>
+</html>
