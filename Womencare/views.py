@@ -6,11 +6,19 @@ from rest_framework import status
 
 from Womencare.serializer import *
 from Womencare.models import *
+from django.utils import timezone
+from datetime import timedelta
+
+last_30_days = timezone.now() - timedelta(days=30)
 
 # Create your views here.
 class Admin_home(View):
     def get(self,request):
-        return render(request, 'administration/home.html')
+        c = UserTable.objects.all().count()
+        d = EmergencyTable.objects.all().count()
+        a = CounsellorTable.objects.all().count()
+        b = MentalHealthSupportTable.objects.filter(date__gte=last_30_days).count()
+        return render(request, 'administration/home.html', {'c':c, 'd':d, 'a':a, 'b':b})
     
 
 class Login_Page(View):
@@ -447,3 +455,118 @@ class GetAllMobileNumbers(APIView):
         }
 
         return Response(data, status=HTTP_200_OK)
+    
+from django.http import JsonResponse
+
+
+class StudentsOfTeacherCollege(APIView):
+    def get(self, request, lid):
+        try:
+            # Get teacher by login_id from URL param
+            teacher = TeacherTable.objects.get(login_id__id=lid)
+
+            # Fetch all students from the same college
+            students = UserTable.objects.filter(College_id=teacher.College_id)
+
+            # Prepare response data
+            data = [
+                {
+                    "id": s.id,
+                    "name": s.Name,
+                    "phone": s.Phone_number,
+                    "email": s.Email,
+                    "gender": s.Gender,
+                    "age": s.Age
+                }
+                for s in students
+            ]
+
+            return Response(
+                {"status": True, "students": data},
+                status=status.HTTP_200_OK
+            )
+
+        except TeacherTable.DoesNotExist:
+            return Response(
+                {"status": False, "message": "Teacher not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+
+class TeacherProfile(APIView):
+    def get(self, request, lid):
+        c = TeacherTable.objects.get(login_id__id = lid)
+        teacher = TeacherSerializer(c)
+        print("====================", teacher.data)
+        return Response(teacher.data, status=HTTP_200_OK)
+    
+
+class LawyerReg(APIView):
+    def post(self,request):
+        print("###################", request.data)
+
+        teacher_Serializer = LawyerSerializer(data=request.data)
+        login_serial = LoginSerializer(data=request.data)
+
+        data_valid = teacher_Serializer.is_valid()
+        login_valid = login_serial.is_valid()
+
+        if data_valid and login_valid:
+            login_profile = login_serial.save(Status='LAWYER')
+
+            teacher_Serializer.save(login_id=login_profile)
+
+            return Response(teacher_Serializer.data, status=status.HTTP_201_CREATED)
+        
+        return Response({
+            'login_error': login_serial.errors if not login_valid else None,
+            'teacher_error': teacher_Serializer.errors if not data_valid else None
+            },status=status.HTTP_400_BAD_REQUEST)       
+    
+class ViewComplaintAPI(APIView):
+    def get(self, request):
+        c = ComplaintTable.objects.all()
+        ser = ComplaintSerializer(c, many=True)
+        return Response(ser.data, status=HTTP_200_OK)
+    
+
+class SendComplaintReply(APIView):
+    def post(self, request, cid):
+        try:
+            # Get the complaint by ID
+            complaint = ComplaintTable.objects.get(id=cid)
+
+            # Get reply text from API body
+            reply_text = request.data.get("reply")
+
+            if not reply_text:
+                return Response(
+                    {"status": False, "message": "Reply cannot be empty"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Update reply field
+            complaint.Reply = reply_text
+            complaint.save()
+
+            return Response(
+                {"status": True, "message": "Reply sent successfully"},
+                status=status.HTTP_200_OK
+            )
+
+        except ComplaintTable.DoesNotExist:
+            return Response(
+                {"status": False, "message": "Complaint not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+
+
+class ChatToUser(models.Model):
+    def post(self, request, lid):
+        c = LawyerTable.objects.get(login_id__id = lid)
+        ser = ChatSerializer(data=request.data)
+        if ser.is_valid():
+            ser.save(LAWYERID=c)
+            return Response(ser.data, status=HTTP_200_OK)
+        

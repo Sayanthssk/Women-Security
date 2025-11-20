@@ -16,5 +16,5 @@ admin.site.register(TeacherTable)
 admin.site.register(UserTable)
 admin.site.register(BookCounsellorModel)
 admin.site.register(MentalChat)
-
+admin.site.register(ChatModel)
 

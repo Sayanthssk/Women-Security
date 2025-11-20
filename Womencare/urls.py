@@ -53,6 +53,15 @@ urlpatterns = [
    path('counsellor', ViewCounc.as_view()),
    path('book/<int:lid>', BookCounsellor.as_view()),
    path('get-numbers/<int:lid>/', GetAllMobileNumbers.as_view()),
+   path('students/<int:lid>', StudentsOfTeacherCollege.as_view()),
+   path('profile/<int:lid>', TeacherProfile.as_view()),
+
+   path('lawyerreg', LawyerReg.as_view()),
+   path('viewcomplaint', ViewComplaintAPI.as_view()),
+   path('reply/<int:cid>', SendComplaintReply.as_view()),
+   path('chat/<int:cid>', ChatToUser.as_view()),
+
+
 
 
 ]

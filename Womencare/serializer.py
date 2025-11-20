@@ -39,7 +39,7 @@ class LocationSerializer(serializers.ModelSerializer):
 class LawyerSerializer(serializers.ModelSerializer):
     class Meta:
         model= LawyerTable
-        fields=['login_id','Name','Phone_number','Email','Gender','Qualification']      
+        fields=['Name','Phone_number','Email','Gender','Qualification']      
 
 class TeacherSerializer(serializers.ModelSerializer):
     class Meta:
@@ -76,4 +76,9 @@ class BookingHsSerializer(serializers.ModelSerializer):
 class MentalChatSerializer(serializers.ModelSerializer): 
     class Meta:
         model = MentalChat
+        fields = '__all__'
+
+class ChatSerializer(serializers.ModelSerializer): 
+    class Meta:
+        model = ChatModel
         fields = '__all__'

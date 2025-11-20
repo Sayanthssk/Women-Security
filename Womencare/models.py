@@ -124,3 +124,9 @@ class BookCounsellorModel(models.Model):
     COUNSEID = models.ForeignKey(CounsellorTable, on_delete=models.CASCADE, null=True, blank=True)
     status = models.CharField(max_length=100, null=True, blank=True)
     Date = models.DateField(null=True, blank=True)
+
+
+class ChatModel(models.Model):
+    USERID = models.ForeignKey(UserTable, on_delete=models.CASCADE, null=True, blank=True)
+    LAWYERID = models.ForeignKey(LawyerTable, on_delete=models.CASCADE, null=True, blank=True)
+    message  = models.TextField(null=True, blank=True)
